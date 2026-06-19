@@ -21,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,12 +38,23 @@ fun GameScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var frame by remember { mutableLongStateOf(0L) }
+    val hapticFeedback = LocalHapticFeedback.current
 
     // Loop de renderizado vinculado al frame del sistema
     LaunchedEffect(state.phase) {
         while (state.phase == GamePhase.PLAYING) {
             delay(16L)
             frame++
+        }
+    }
+
+    // Consumir eventos hápticos
+    LaunchedEffect(Unit) {
+        viewModel.hapticEvents.collect { type ->
+            when (type) {
+                HapticType.JUMP -> hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                HapticType.HIT -> hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
         }
     }
 
@@ -85,12 +98,40 @@ private fun IdleOverlay(onStart: () -> Unit) {
         .clickable(onClick = onStart),
         contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("UTNG Runner", style = MaterialTheme.typography.title3,
+            Text("UTNG Runner", style = MaterialTheme.typography.titleMedium,
                 color = Color(0xFFF9A825), fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Text("Toca o gira la corona", style = MaterialTheme.typography.body2,
+            Text("Toca o gira la corona", style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.8f))
         }
     }
 }
 
+@Composable
+private fun GameOverOverlay(score: Int, highScore: Int, onRetry: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xBB000000))
+            .clickable(onClick = onRetry),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "GAME OVER",
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.Red,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+            Text("Puntaje: $score", color = Color.White)
+            Text("Record: $highScore", color = Color(0xFFF9A825))
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Toca para reintentar",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f)
+            )
+        }
+    }
+}
