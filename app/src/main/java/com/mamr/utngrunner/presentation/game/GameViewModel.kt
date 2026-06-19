@@ -1,5 +1,6 @@
 package com.mamr.utngrunner.presentation.game
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mamr.utngrunner.data.health.HeartRateDataSource
@@ -38,14 +39,26 @@ class GameViewModel(
     init {
         loadHighScore()
         observeHeartRate()
+        // Iniciar el monitoreo del sensor con protección
+        try {
+            heartRateSource.startMonitoring()
+        } catch (e: Exception) {
+            Log.e("GameViewModel", "Error al iniciar sensores: ${e.message}")
+        }
     }
 
     fun startGame() {
-        _state.value = GameState(phase = GamePhase.PLAYING,
-            highScore = _state.value.highScore)
+        Log.d("GameViewModel", "Iniciando juego...")
+        _state.update { it.copy(
+            phase = GamePhase.PLAYING,
+            score = 0,
+            lives = 3,
+            obstacles = emptyList(),
+            coins = emptyList()
+        )}
         gameFrame = 0L
+        gameJob?.cancel()
         gameJob = viewModelScope.launch {
-            // 60 fps → ~16ms por frame
             while (_state.value.phase == GamePhase.PLAYING) {
                 delay(16L)
                 val oldLives = _state.value.lives
@@ -56,6 +69,7 @@ class GameViewModel(
                 }
             }
             if (_state.value.phase == GamePhase.DEAD) {
+                Log.d("GameViewModel", "Juego terminado. Score: ${_state.value.score}")
                 saveHighScore(_state.value.score)
             }
         }

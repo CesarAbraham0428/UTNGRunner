@@ -1,4 +1,4 @@
-package com.mamr.utngrunner.presentation.presentation.theme
+package com.mamr.utngrunner.presentation.theme
 
 import androidx.compose.runtime.Composable
 import androidx.wear.compose.material3.MaterialTheme

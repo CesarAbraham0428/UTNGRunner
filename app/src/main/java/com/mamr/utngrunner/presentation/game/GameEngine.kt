@@ -65,11 +65,13 @@ object GameEngine {
     ): List<Obstacle> {
         val moved = obstacles
             .map { it.copy(x = it.x - speed) }
-            .filter { it.x > -50f }
-        // Spawn probabilístico
-        return if (frame % 60 == 0L && Math.random() < 0.6) {
+            .filter { it.x > -100f }
+        
+        // Spawn cada 1.5 segundos aprox (90 frames) o si no hay ninguno
+        return if ((frame % 90 == 0L || moved.isEmpty()) && Math.random() < 0.7) {
             val type = ObstacleType.entries.toTypedArray().random()
-            moved + Obstacle(x = 240f, width = type.w, height = type.h, type = type)
+            // Aparecer justo fuera del borde derecho (aprox 200f para Wear OS)
+            moved + Obstacle(x = 220f, width = type.w, height = type.h, type = type)
         } else moved
     }
 
