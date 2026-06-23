@@ -7,8 +7,10 @@ Este proyecto implementa el juego UTNG Runner directamente en un reloj Wear OS u
 
 
 ## Capturas de pantalla
-<img width="351" height="395" alt="image" src="https://github.com/user-attachments/assets/0e2f7b69-fea7-4747-bc3b-127a5791b56f" />
-<img width="346" height="374" alt="image" src="https://github.com/user-attachments/assets/88d5aa51-42c8-453b-b73f-60536ade1e07" />
+![Captura 1](screens/imagen1.png)
+![Captura 2](screens/imagen2.png)
+
+
 
 ## Autor
-Marco Antonio Martínez Ramírez — UTNG — martinezramirezm82@gmail.com
+César Abraham López Aguilar — UTNG — lopezcesar0428@gmail.com
